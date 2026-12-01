@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"pixels/server/internal/drive"
+	"pixels/server/internal/thumbs"
 )
 
 func (s *Server) mediaRoutes(r chi.Router) {
@@ -138,6 +139,8 @@ func (s *Server) serveThumb(w http.ResponseWriter, r *http.Request, fileID, size
 	}
 	rc, err := s.store.Open(r.Context(), key)
 	if errors.Is(err, os.ErrNotExist) {
+		// The file is gone (e.g. the host's disk was reset): rebuild it in the background.
+		s.regenerateThumb(r.Context(), fileID)
 		writeError(w, http.StatusNotFound, "not_found", "thumbnail not available")
 		return
 	}
@@ -270,5 +273,25 @@ func (s *Server) streamOriginal(w http.ResponseWriter, r *http.Request, fileID s
 	w.WriteHeader(resp.StatusCode) // 200 or 206
 	if _, err := io.Copy(w, resp.Body); err != nil {
 		slog.Debug("original stream ended", "err", fmt.Sprint(err)) // usually the viewer seeking/closing
+	}
+}
+
+// regenerateThumb marks a file whose thumbnail is missing on disk as pending and queues a
+// thumbnail job. The conditional update makes it happen once, however many requests ask.
+func (s *Server) regenerateThumb(ctx context.Context, fileID string) {
+	var sourceID string
+	err := s.pool.QueryRow(ctx, `
+		WITH f AS (
+			UPDATE drive_files SET thumb_status = 'pending', updated_at = now()
+			WHERE id = $1 AND thumb_status = 'done' RETURNING id)
+		SELECT si.source_id FROM f JOIN source_items si ON si.file_id = f.id LIMIT 1`, fileID).Scan(&sourceID)
+	if err != nil {
+		if !errors.Is(err, pgx.ErrNoRows) {
+			slog.Error("regenerate thumbnail", "file", fileID, "err", err)
+		}
+		return
+	}
+	if err := thumbs.Enqueue(ctx, s.queue, sourceID, []string{fileID}); err != nil {
+		slog.Error("queue thumbnail", "file", fileID, "err", err)
 	}
 }
