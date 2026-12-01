@@ -1,49 +1,100 @@
 # Pixels
 
-Turn a shared Google Drive folder into a beautiful, organized gallery. Read-only toward Drive.
+**Drive is for files. Pixels is for memories.**
 
-- `web/`: React + Vite + TypeScript + Tailwind
-- `server/`: Go API + background worker (chi, pgx, goose, River)
-- Database: Postgres on [Neon](https://neon.tech)
-
-**Deploying?** See **[DEPLOY.md](DEPLOY.md)**: backend on Railway, frontend on Vercel, and the
-Google Cloud Console changes.
+Paste a Google Drive folder link and get a beautiful photo gallery. Pixels is made for the
+folder everyone uploads to after a trip or an event: photos from every phone are merged
+into one timeline, sorted by day and moment, with duplicates and screenshots tucked away.
+Make albums and share them with a link. Your Drive is never changed.
 
 ## Features
 
-- Paste a Google Drive folder link (public, or private via Google sign-in); subfolders included
-- Gallery by day and moment, justified grid, fullscreen viewer with zoom and video
-- Duplicates and screenshots hidden by default; favorites, hide, multi-select (click, shift-click, drag)
-- Albums (mix folders, custom order) and public share links (expiry, downloads on/off, revoke)
-- Refresh from Drive (new and deleted photos), zip downloads, settings and account deletion
+- **Open any Drive folder:** paste a link. Folders shared with "Anyone with the link" open
+  without an account; private folders open after signing in with Google (view-only access).
+  Subfolders are included.
+- **Timeline:** photos grouped by day and by moment, in a justified grid that stays smooth with
+  thousands of photos. Blurred placeholders while images load.
+- **Viewer:** fullscreen, swipe, keyboard shortcuts, sharp zoom, video playback, downloads.
+- **Clean-up without deleting:** exact and near-duplicates collapse to one photo; screenshots
+  are hidden. Everything can be shown again with a filter.
+- **Organize:** favorites, hide, multi-select (click, shift-click, drag to select).
+- **Albums:** mix photos from different folders, sort by date or arrange your own order.
+- **Share links:** viewers need no account. Optional expiry, downloads on or off, revoke any time.
+- **Stays in sync:** refresh a folder to pick up new photos and notice removed ones.
+- **Zip downloads** of a folder, a selection, an album or a shared album.
+- **Guests and accounts:** use it without signing in; sign in later and everything moves to your
+  account. Settings to disconnect Drive or delete your account and data.
+- **Light and dark themes.**
 
-## One-time setup
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| `web/` | React 19, Vite, TypeScript, Tailwind CSS, TanStack Query & Virtual, PhotoSwipe, dnd-kit |
+| `server/` | Go: chi, pgx, goose migrations, River job queue, Google Drive API v3 |
+| Database | PostgreSQL ([Neon](https://neon.tech)) |
+| Thumbnails | Generated from Drive previews and stored on disk |
+
+The Go server is both the API and a background worker that lists folders, builds thumbnails,
+groups moments and finds duplicates.
+
+## Project structure
+
+```
+web/                React app
+  src/pages/        Landing, Folders, Folder, Albums, Album, Links, Settings, SharedAlbum
+  src/components/   Gallery grid, viewer, toolbars, dialogs
+  src/lib/          API hooks, layout, selection, formatting
+server/
+  cmd/server/       Entry point (API + worker)
+  internal/
+    auth/           Google sign-in, sessions, guest accounts
+    access/         Picks the right Drive credentials per folder
+    drive/          Google Drive client
+    drivelink/      Parses Drive folder links
+    sources/        Folders: import, refresh, items
+    processing/     Dates, moments, duplicates, screenshots
+    thumbs/         Thumbnail jobs and clean-up
+    albums/         Albums and share links
+    httpapi/        HTTP routes
+    db/             Connection and migrations
+```
+
+## Setup
 
 1. **Requirements:** Go 1.27+, Node 20+.
-2. **Database:** create a free project on neon.tech. Copy the **direct** connection string (not the "pooled" one).
-3. **Env file:** `cp .env.example .env`, then paste the connection string into `DATABASE_URL`.
+2. **Database:** create a free project on neon.tech and copy the **direct** connection string
+   (not the "pooled" one).
+3. **Settings:** `cp .env.example .env` and fill it in (each setting is explained in the file).
 4. **Google Cloud:**
    - Create a project at console.cloud.google.com and enable the **Google Drive API**.
-   - Create an **API key** restricted to the Drive API, and set `GOOGLE_API_KEY`.
-   - Configure the OAuth consent screen (External, **Testing** mode) and add yourself as a test user.
-   - Create an **OAuth client ID** (Web application) with the redirect URI
-     `http://localhost:8080/api/auth/google/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-   - Generate the token key: `openssl rand -base64 32` → `TOKEN_ENC_KEY`.
+   - Create an **API key** restricted to the Drive API → `GOOGLE_API_KEY`.
+   - Configure the OAuth consent screen and create an **OAuth client ID** (Web application)
+     with the redirect URI `http://localhost:8080/api/auth/google/callback` and the origin
+     `http://localhost:5173` → `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+   - Generate an encryption key: `openssl rand -base64 32` → `TOKEN_ENC_KEY`.
 
-## Run locally (two terminals)
+## Run locally
+
+Two terminals:
 
 ```sh
-# terminal 1: API + worker on :8080 (runs DB migrations on start)
+# Terminal 1: API + background worker on http://localhost:8080
 cd server
 go run ./cmd/server
 
-# terminal 2: website on :5173
+# Terminal 2: website on http://localhost:5173
 cd web
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open **http://localhost:5173**. Database tables are created automatically on first start.
 
-`go run ./cmd/server -worker=false` runs the API only. `-api=false` runs the worker only.
-Tests: `cd server && go test ./...`.
+```sh
+cd server && go test ./...     # backend tests
+cd web && npm run lint         # frontend checks
+cd web && npm run build        # production build of the website
+```
+
+`go run ./cmd/server -worker=false` runs only the API; `-api=false` runs only the worker.
