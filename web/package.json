@@ -15,6 +15,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-virtual": "^3.14.28",
+    "@vercel/functions": "^3.12.0",
     "blurhash": "^2.0.5",
     "photoswipe": "^5.4.4",
     "react": "^19.3.1",
