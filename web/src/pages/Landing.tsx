@@ -101,8 +101,8 @@ export function Landing() {
   return (
     <div>
       {/* Hero */}
-      <section className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-20 pb-10 text-center sm:pt-28">
-        <h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-7xl">
+      <section className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-12 pb-10 text-center sm:pt-28">
+        <h1 className="font-display text-[2.75rem] leading-[1.05] tracking-tight sm:text-7xl">
           Drive is for files.
           <br />
           <span className="italic text-accent">Pixels is for memories.</span>
@@ -342,11 +342,11 @@ function ReturningHome({
   ].filter(Boolean)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14">
+    <div className="mx-auto max-w-6xl px-4 pt-6 pb-20 sm:px-6 sm:pt-14">
       {/* Greeting + add a folder */}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="font-display text-4xl tracking-tight sm:text-5xl">
+          <h1 className="font-display text-3xl tracking-tight sm:text-5xl">
             {greeting()}
             {name ? `, ${name}` : ''}.
           </h1>
@@ -361,7 +361,7 @@ function ReturningHome({
       {/* Other folders */}
       <section className="mt-12">
         <SectionHead title="Your folders" to="/folders" more={sources.length > 1 ? 'All folders' : undefined} />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {rest.slice(0, 7).map((s) => (
             <CoverCard
               key={s.id}
@@ -424,7 +424,7 @@ function FeaturedFolder({ source: s }: { source: Source }) {
   return (
     <Link
       to={`/f/${s.id}`}
-      className="group relative mt-10 block h-72 overflow-hidden rounded-3xl bg-surface-2 sm:h-96"
+      className="group relative mt-6 block h-64 overflow-hidden rounded-2xl bg-surface-2 sm:mt-10 sm:h-96 sm:rounded-3xl"
     >
       {s.coverFileId ? (
         <img
@@ -439,7 +439,7 @@ function FeaturedFolder({ source: s }: { source: Source }) {
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 text-white sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-wide text-white/70 uppercase">Jump back in</p>
-          <h2 className="mt-1 truncate font-display text-4xl tracking-tight sm:text-6xl">{s.title}</h2>
+          <h2 className="mt-1 truncate font-display text-3xl tracking-tight sm:text-6xl">{s.title}</h2>
           <p className="mt-1 text-sm text-white/80">
             {s.status === 'ready' ? plural(s.itemCount, 'photo') : statusLabel(s.status)}
             {s.lastSyncedAt ? ` · updated ${relativeTime(s.lastSyncedAt)}` : ''}

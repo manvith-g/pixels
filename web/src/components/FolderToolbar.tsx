@@ -16,7 +16,7 @@ export function FolderToolbar({ filter, onChange, stats, folders, onDownloadAll 
   const [downloading, setDownloading] = useState(false)
 
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+    <div className="no-scrollbar -mx-4 mb-2 flex items-center gap-2 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&>*]:shrink-0">
       <Segmented
         value={filter.favorites ? 'fav' : 'all'}
         onChange={(v) => set({ favorites: v === 'fav' })}
@@ -65,7 +65,7 @@ export function FolderToolbar({ filter, onChange, stats, folders, onDownloadAll 
         </label>
       )}
 
-      <div className="ml-auto flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 sm:ml-auto sm:flex-wrap [&>*]:shrink-0">
         {stats && stats.duplicates > 0 && (
           <Toggle on={filter.duplicates} onClick={() => set({ duplicates: !filter.duplicates })}>
             Duplicates <span className="text-muted">{stats.duplicates}</span>
@@ -92,7 +92,7 @@ export function FolderToolbar({ filter, onChange, stats, folders, onDownloadAll 
               setTimeout(() => setDownloading(false), 1500)
             }
           }}
-          className="h-8 rounded-full border border-border bg-surface px-3 hover:border-text/30 disabled:opacity-60"
+          className="h-8 rounded-full border border-border bg-surface px-3 whitespace-nowrap hover:border-text/30 disabled:opacity-60"
           title="Download everything shown by default as a zip (no hidden photos, screenshots or extra copies)"
         >
           {downloading ? 'Preparing…' : 'Download all'}
@@ -119,7 +119,7 @@ function Segmented<T extends string>({
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={`rounded-full px-3 transition ${
+          className={`rounded-full px-3 whitespace-nowrap transition ${
             value === o.value ? 'bg-text text-bg' : 'text-muted hover:text-text'
           }`}
         >
@@ -136,7 +136,7 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`flex h-8 items-center gap-1.5 rounded-full border px-3 transition ${
+      className={`flex h-8 items-center gap-1.5 rounded-full border px-3 whitespace-nowrap transition ${
         on ? 'border-accent bg-accent/10 text-text' : 'border-border bg-surface text-muted hover:text-text'
       }`}
     >
@@ -163,16 +163,16 @@ export function SelectionBar({
   onClear: () => void
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-5 z-30 flex justify-center px-4">
+    <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:bottom-5 z-40 flex justify-center px-3 sm:px-4">
       <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface/95 p-1.5 pl-4 text-sm shadow-2xl backdrop-blur">
-        <span className="mr-2 font-medium whitespace-nowrap">{count} selected</span>
+        <span className="mr-1 font-medium whitespace-nowrap sm:mr-2">{count} selected</span>
         {actions.map((a, i) => (
           <button
             key={i}
             type="button"
             onClick={a.onClick}
             disabled={a.disabled}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 whitespace-nowrap hover:bg-surface-2 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full px-2.5 py-2 whitespace-nowrap hover:bg-surface-2 disabled:opacity-50 sm:px-3 sm:py-1.5"
           >
             {a.label}
           </button>

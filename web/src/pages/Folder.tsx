@@ -133,12 +133,12 @@ export function Folder() {
 
   return (
     <section className="mx-auto max-w-[1600px] px-4 pb-24 sm:px-6">
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-2 pt-10 pb-4">
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-2 sm:gap-x-6 pt-5 sm:pt-10 pb-4">
         <div className="min-w-0">
           <Link to="/folders" className="text-sm text-muted hover:text-text">
             ← Folders
           </Link>
-          <h1 className="mt-1 truncate font-display text-4xl tracking-tight sm:text-5xl">
+          <h1 className="mt-1 truncate font-display text-3xl tracking-tight sm:text-5xl">
             {source.data?.title ?? ' '}
           </h1>
         </div>
@@ -244,7 +244,7 @@ export function Folder() {
         <ErrorBoundary
           onError={viewer.close}
           fallback={(reset) => (
-            <div className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-4" role="alert">
+            <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:bottom-5 z-40 flex justify-center px-4" role="alert">
               <div className="flex items-center gap-3 rounded-full border border-border bg-surface px-4 py-2 text-sm shadow-xl">
                 The viewer ran into a problem.
                 <button onClick={reset} className="text-accent hover:underline">
@@ -396,11 +396,11 @@ function Banner({ children }: { children: React.ReactNode }) {
 export function SkeletonGrid() {
   const widths = [260, 180, 300, 220, 190, 280, 240, 170, 310, 200, 230, 260]
   return (
-    <div className="mt-14 flex flex-wrap gap-1">
+    <div className="mt-8 flex flex-wrap gap-0.5 sm:mt-14 sm:gap-1">
       {widths.map((w, i) => (
         <div
           key={i}
-          className="h-44 animate-pulse rounded-[3px] bg-surface-2"
+          className="h-28 animate-pulse rounded-[3px] bg-surface-2 sm:h-44"
           style={{ flexGrow: w, flexBasis: w, animationDelay: `${i * 60}ms` }}
         />
       ))}

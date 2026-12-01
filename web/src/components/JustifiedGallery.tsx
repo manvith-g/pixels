@@ -6,7 +6,9 @@ import { buildRows, type Day, type Tile } from '../lib/layout'
 import type { Item } from '../lib/sources'
 import { useBoxSelect, type Rect } from '../lib/useBoxSelect'
 
-const GAP = 4
+// Tighter gaps on phones so photos get more of the small screen.
+const gapFor = (width: number) => (width < 640 ? 2 : 4)
+const LONG_PRESS_MS = 450
 
 function targetHeightFor(width: number) {
   if (width < 480) return 120
@@ -29,7 +31,7 @@ type Props = {
 const noSelection = new Set<string>()
 const defaultThumb = (id: string) => `/api/media/${id}/thumb/grid`
 
-const rowSize = (row: { kind: string; height: number }) => row.height + (row.kind === 'row' ? GAP : 0)
+const rowSize = (row: { kind: string; height: number }, gap: number) => row.height + (row.kind === 'row' ? gap : 0)
 
 /** Day-grouped justified grid. Only rows near the viewport are rendered. */
 export function JustifiedGallery({
@@ -58,12 +60,13 @@ export function JustifiedGallery({
     return () => ro.disconnect()
   }, [])
 
-  const rows = useMemo(() => buildRows(days, width, targetHeightFor(width), GAP), [days, width])
+  const gap = gapFor(width)
+  const rows = useMemo(() => buildRows(days, width, targetHeightFor(width), gap), [days, width, gap])
   const selecting = selected.size > 0
 
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
-    estimateSize: (i) => rowSize(rows[i]),
+    estimateSize: (i) => rowSize(rows[i], gap),
     overscan: 8,
     scrollMargin: offsetTop,
     getItemKey: (i) => rows[i].key,
@@ -84,13 +87,13 @@ export function JustifiedGallery({
         let x = 0
         for (const t of row.tiles) {
           out.push({ x, y, w: t.width, h: t.height, id: t.item.id })
-          x += t.width + GAP
+          x += t.width + gap
         }
       }
-      y += rowSize(row)
+      y += rowSize(row, gap)
     }
     return out
-  }, [rows])
+  }, [rows, gap])
   const getRects = useCallback(() => tileRects, [tileRects])
   const boxSelect = useBoxSelect(ref, getRects, selected, onSelectMany)
   const box = boxSelect.box
@@ -123,7 +126,7 @@ export function JustifiedGallery({
                 <span className="ml-1.5 opacity-70">· {row.count}</span>
               </h3>
             ) : (
-              <div className="flex" style={{ gap: GAP, height: row.height }}>
+              <div className="flex" style={{ gap, height: row.height }}>
                 {row.tiles.map((t) => (
                   <GalleryTile
                     key={t.item.id}
@@ -181,7 +184,18 @@ const GalleryTile = memo(function GalleryTile({
   const placeholder = item.blurhash ? blurhashToDataURL(item.blurhash) : undefined
   const isVideo = item.mimeType.startsWith('video/')
 
+  // Touch: holding a photo selects it; the tap that ends the hold is then ignored.
+  const press = useRef<{ timer: number; x: number; y: number; fired: boolean } | null>(null)
+  const cancelPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer)
+  }
+  useEffect(() => cancelPress, [])
+
   const activate = (e: MouseEvent | { shiftKey: boolean }) => {
+    if (press.current?.fired) {
+      press.current = null
+      return
+    }
     if (onSelect && (selecting || e.shiftKey)) onSelect(tile.index, e.shiftKey)
     else onOpen(tile.index)
   }
@@ -191,13 +205,40 @@ const GalleryTile = memo(function GalleryTile({
       role="button"
       tabIndex={0}
       onClick={activate}
+      onPointerDown={(e) => {
+        if (e.pointerType !== 'touch' || !onSelect) return
+        cancelPress()
+        const state = { x: e.clientX, y: e.clientY, fired: false, timer: 0 }
+        state.timer = window.setTimeout(() => {
+          state.fired = true
+          navigator.vibrate?.(10)
+          onSelect(tile.index, false)
+        }, LONG_PRESS_MS)
+        press.current = state
+      }}
+      onPointerMove={(e) => {
+        const p = press.current
+        if (p && !p.fired && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) cancelPress()
+      }}
+      onPointerUp={() => {
+        const p = press.current
+        if (!p) return
+        if (!p.fired) cancelPress()
+        // Some phones send no click after a long press: forget it shortly after either way.
+        else window.setTimeout(() => press.current === p && (press.current = null), 300)
+      }}
+      onPointerCancel={cancelPress}
+      onContextMenu={(e) => {
+        // Stop the phone's own long-press menu (save image, etc.) on gallery tiles.
+        if (onSelect) e.preventDefault()
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           activate(e)
         }
       }}
-      className={`group relative shrink-0 cursor-pointer overflow-hidden rounded-[3px] bg-surface-2 outline-offset-2 select-none ${
+      className={`group relative shrink-0 cursor-pointer overflow-hidden rounded-[3px] bg-surface-2 outline-offset-2 select-none [-webkit-touch-callout:none] ${
         selected ? 'ring-[3px] ring-accent' : ''
       }`}
       style={{

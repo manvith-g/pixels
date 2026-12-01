@@ -58,7 +58,7 @@ export function Settings() {
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-4xl tracking-tight">Settings</h1>
+      <h1 className="font-display text-3xl tracking-tight sm:text-4xl">Settings</h1>
 
       <Card title="Account">
         <div className="flex items-center gap-3">

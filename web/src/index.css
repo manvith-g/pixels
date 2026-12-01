@@ -68,6 +68,28 @@ body {
   min-height: 100dvh;
 }
 
+/* Phones: 16px inputs stop iOS from zooming in on focus. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Horizontally swipeable rows (filter chips) without a visible scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

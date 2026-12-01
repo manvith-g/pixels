@@ -62,7 +62,7 @@ export function SharedAlbum() {
       <section className="mx-auto max-w-[1600px] px-4 pb-24 sm:px-6">
         <header className="flex flex-wrap items-end gap-x-6 gap-y-3 pt-12 pb-6">
           <div className="min-w-0">
-            <h1 className="truncate font-display text-4xl tracking-tight sm:text-6xl">{album?.title ?? ' '}</h1>
+            <h1 className="truncate font-display text-3xl tracking-tight sm:text-6xl">{album?.title ?? ' '}</h1>
             <p className="mt-2 text-sm text-muted">
               {album
                 ? `${items.length} ${items.length === 1 ? 'photo' : 'photos'}${album.ownerName ? ` · shared by ${album.ownerName}` : ''}`

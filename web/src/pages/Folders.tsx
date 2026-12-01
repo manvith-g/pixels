@@ -19,7 +19,7 @@ export function Folders() {
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl tracking-tight">Folders</h1>
+          <h1 className="font-display text-3xl tracking-tight sm:text-4xl">Folders</h1>
           <p className="mt-1 text-sm text-muted">
             Drive folders you’ve opened. They stay here until you remove them. Drive is never changed.
           </p>
@@ -50,7 +50,7 @@ export function Folders() {
       )}
 
       {isPending ? (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-72 animate-pulse rounded-2xl bg-surface-2" />
           ))}
@@ -69,7 +69,7 @@ export function Folders() {
       ) : shown.length === 0 ? (
         <p className="mt-10 text-sm text-muted">No folders match “{query}”.</p>
       ) : (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((s) => (
             <FolderCard key={s.id} source={s} />
           ))}

@@ -14,7 +14,7 @@ export function Albums() {
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl tracking-tight">Albums</h1>
+          <h1 className="font-display text-3xl tracking-tight sm:text-4xl">Albums</h1>
           <p className="mt-1 text-sm text-muted">
             Your picks from any folder. Albums point to the photos in Drive; nothing is copied.
           </p>
@@ -28,7 +28,7 @@ export function Albums() {
       </div>
 
       {isPending ? (
-        <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-surface-2" />
           ))}
@@ -42,7 +42,7 @@ export function Albums() {
           </p>
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
           {albums.map((a) => (
             <Link key={a.id} to={`/albums/${a.id}`} className="group">
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-2">

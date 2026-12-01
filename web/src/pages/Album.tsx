@@ -73,7 +73,7 @@ export function Album() {
 
   return (
     <section className="mx-auto max-w-[1600px] px-4 pb-24 sm:px-6">
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-3 pt-10 pb-6">
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-3 sm:gap-x-6 pt-5 sm:pt-10 pb-6">
         <div className="min-w-0">
           <Link to="/albums" className="text-sm text-muted hover:text-text">
             ← Albums
@@ -92,12 +92,12 @@ export function Album() {
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => setEditing(false)}
                 onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
-                className="mt-1 w-full rounded-lg border border-accent bg-bg px-2 font-display text-4xl outline-none sm:text-5xl"
+                className="mt-1 w-full rounded-lg border border-accent bg-bg px-2 font-display text-3xl outline-none sm:text-5xl"
               />
             </form>
           ) : (
             <h1
-              className="mt-1 cursor-text truncate font-display text-4xl tracking-tight sm:text-5xl"
+              className="mt-1 cursor-text truncate font-display text-3xl tracking-tight sm:text-5xl"
               title="Click to rename"
               onClick={() => {
                 if (!a) return
@@ -115,7 +115,7 @@ export function Album() {
         </div>
 
         {!rearranging && (
-          <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+          <div className="flex w-full flex-wrap items-center gap-2 text-sm sm:ml-auto sm:w-auto">
             {items.length > 1 && (
               <div className="flex h-9 items-center rounded-full border border-border bg-surface p-0.5">
                 {(
