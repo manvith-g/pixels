@@ -112,7 +112,7 @@ export function Landing() {
           duplicates and screenshots. Make albums, share them with a link. Your Drive stays untouched.
         </p>
         {form}
-        <p className="text-xs text-muted">
+        <p className="mt-4 max-w-sm text-xs text-muted sm:max-w-none">
           No sign-up for folders shared with “Anyone with the link”.{' '}
           <a href={signInUrl('/')} className="text-text underline-offset-2 hover:underline">
             Sign in
@@ -260,28 +260,48 @@ function PasteForm({
   const continueUrl = signInUrl(`/?open=${encodeURIComponent(link.trim())}`, true)
   return (
     <>
-      <form onSubmit={submit} className={`${className} flex w-full max-w-2xl flex-col gap-3 sm:flex-row`}>
-        <input
-          ref={inputRef}
-          type="text"
-          inputMode="url"
-          autoComplete="off"
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-          placeholder="https://drive.google.com/drive/folders/…"
-          aria-label="Google Drive folder link"
-          className="h-12 flex-1 rounded-xl border border-border bg-surface px-4 text-[15px] shadow-sm outline-none placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-[var(--ring)]"
-        />
-        <button
-          type="submit"
-          disabled={pending}
-          className="h-12 rounded-xl bg-accent px-6 font-medium text-accent-contrast shadow-sm transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
-        >
-          {pending ? 'Opening…' : 'Open gallery'}
-        </button>
+      <form onSubmit={submit} className={`${className} w-full max-w-2xl`}>
+        <div className="flex items-center gap-1 rounded-2xl border border-border bg-surface p-1.5 shadow-sm transition focus-within:border-accent focus-within:ring-4 focus-within:ring-[var(--ring)]">
+          <svg
+            viewBox="0 0 24 24"
+            className="ml-2 h-5 w-5 shrink-0 text-muted"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" />
+            <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" />
+          </svg>
+          <input
+            ref={inputRef}
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder="Paste a Google Drive folder link"
+            aria-label="Google Drive folder link"
+            className="h-11 min-w-0 flex-1 bg-transparent px-2 text-[15px] outline-none placeholder:text-muted/70"
+          />
+          <button
+            type="submit"
+            disabled={pending}
+            className="h-11 shrink-0 rounded-xl bg-accent px-4 font-medium text-accent-contrast transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60 sm:px-6"
+          >
+            {pending ? 'Opening…' : (
+              <>
+                Open<span className="hidden sm:inline"> gallery</span>
+              </>
+            )}
+          </button>
+        </div>
       </form>
 
-      <div className="mt-4 min-h-8 w-full max-w-2xl text-sm" role="status">
+      <div className="mt-3 w-full max-w-2xl text-sm empty:hidden" role="status">
         {err?.code === 'needs_google_access' ? (
           <Notice title="This folder is private">
             <p>
