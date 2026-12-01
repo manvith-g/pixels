@@ -1,0 +1,27 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# data
+data/
+
+# go
+server/bin/
+server/tmp/
+
+# node
+node_modules/
+web/dist/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# conversation exports
+photos_vault*.txt
+
+DEPLOY.md
